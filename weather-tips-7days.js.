@@ -1,0 +1,41 @@
+// weather-tips-7days.js
+// Your API key
+const API_KEY = 'uoVmzt9AgicP8vC2';
+const LAT = 14.5995; // Manila latitude
+const LON = 120.9842; // Manila longitude
+
+async function loadWeatherTips() {
+  try {
+    const response = await fetch(`https://my.meteoblue.com/packages/weatherapi/forecast?lat=${LAT}&lon=${LON}&apikey=${API_KEY}&days=7&format=json`);
+    const data = await response.json();
+
+    const tipsDiv = document.getElementById('activity-tips');
+    if (!tipsDiv) return;
+    tipsDiv.innerHTML = ''; // Clear previous tips
+
+    data.days.forEach(day => {
+      // Simple tips logic
+      const weather = day.weather.toLowerCase();
+      const hangClothes = weather.includes('sun') ? '☀️ Hang Clothes' : '❌ Not Good';
+      const plant = weather.includes('rain') || weather.includes('sun') ? '🌱 Plant' : '❌ Not Good';
+      const play = !weather.includes('rain') ? '⚽ Play' : '❌ No Play';
+
+      const tipCol = document.createElement('div');
+      tipCol.style.flex = '1';
+      tipCol.style.textAlign = 'center';
+      tipCol.style.margin = '0 5px';
+      tipCol.innerHTML = `<strong>${day.datetime}</strong><br>${hangClothes}<br>${plant}<br>${play}`;
+      tipsDiv.appendChild(tipCol);
+    });
+  } catch (err) {
+    console.error('Error fetching weather:', err);
+    const tipsDiv = document.getElementById('activity-tips');
+    if (tipsDiv) tipsDiv.textContent = 'Unable to load tips.';
+  }
+}
+
+// Initial load
+loadWeatherTips();
+
+// Update every 10 minutes
+setInterval(loadWeatherTips, 600000);
